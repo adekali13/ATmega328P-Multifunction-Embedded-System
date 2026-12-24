@@ -55,19 +55,38 @@ The table below records signals visible in the schematic, using the MCU port nam
 | LCD | PB5 (RS), PB4 (E), PB3/PB2/PB1/PD7 (D4–D7) |
 | Push-button inputs | PD0, PD1 |
 
-## Firmware documentation
+## Firmware
 
-The original archive contains screenshots of five Arduino-style C/C++ routines, not the complete compilable source. These images are retained as historical implementation evidence.
+The recovered Arduino-style C/C++ sketch is organized into six source files. The main program initializes the LCD, GPIO, DHT11 and MPU-6050, then selects one of five operating modes using a push button and a modulo-5 software menu.
 
-| Routine | Evidence | Role |
+[Main Arduino sketch](firmware/MINI_PROJECT/MINI_PROJECT.ino)
+
+| Routine | Source file | Implementation evidence |
 | --- | --- | --- |
-| `d2dht()` | [Temperature and humidity](firmware-evidence/temperature-humidity.png) | Reads the DHT sensor with an interval check and updates the display |
-| `diss()` | [Ultrasonic distance](firmware-evidence/ultrasonic-distance.png) | Generates a trigger pulse, measures echo duration and updates the display |
-| `gyr()` | [IMU angles](firmware-evidence/imu-angles.png) | Displays X/Y angular estimates |
-| `lummm()` | [Relative light](firmware-evidence/light-level.png) | Samples the analog input and maps it to a relative percentage |
-| `mott()` | [Motor control](firmware-evidence/dc-motor-control.png) | Maps a potentiometer to PWM and selects the motor direction |
+| `setup()` / `loop()` | [MINI_PROJECT.ino](firmware/MINI_PROJECT/MINI_PROJECT.ino) | Initialization and five-mode menu |
+| `d2dht()` | [temperature.ino](firmware/MINI_PROJECT/temperature.ino) | [Temperature and humidity](firmware-evidence/temperature-humidity.png) |
+| `diss()` | [distance.ino](firmware/MINI_PROJECT/distance.ino) | [Ultrasonic distance](firmware-evidence/ultrasonic-distance.png) |
+| `gyr()` | [gyroscope0-.ino](firmware/MINI_PROJECT/gyroscope0-.ino) | [IMU angles](firmware-evidence/imu-angles.png) |
+| `lummm()` | [lumm.ino](firmware/MINI_PROJECT/lumm.ino) | [Relative light](firmware-evidence/light-level.png) |
+| `mott()` | [motteure.ino](firmware/MINI_PROJECT/motteure.ino) | [Motor control](firmware-evidence/dc-motor-control.png) |
 
-The complete `.ino` project, setup and loop logic, library versions, clock configuration and build instructions are not available in the supplied archive. The screenshot fragments have not been compiled in this review.
+### Build preparation
+
+Open `firmware/MINI_PROJECT/MINI_PROJECT.ino` in the Arduino IDE. Keep the six sketch tabs in the same directory.
+
+Required libraries:
+
+- LiquidCrystal and Wire (standard Arduino libraries).
+- [DHT sensor library](https://github.com/adafruit/DHT-sensor-library) with its required dependencies (the API used in the original sketch).
+- [MPU6050_tockn](https://github.com/tockn/MPU6050_tockn).
+
+Select an ATmega328P-compatible board/core configuration that matches the actual microcontroller clock, fuse settings and programming method. The original project does not record the exact core or library versions. Verify the build before any upload to physical hardware.
+
+### Source preservation and verification
+
+The supplied source logic and filenames have been preserved. One stray `D` following a print statement in `motteure.ino` was removed to resolve a syntax error. Line endings were normalized. The combined sketch passed a host C++ syntax check using minimal Arduino and library API stubs. This is not a full Arduino/AVR compilation or hardware test.
+
+The historic screenshots remain unchanged. Review motor stop behavior on mode transitions, button edge handling and safe direction changes before energizing the motor.
 
 ## Engineering review
 
@@ -83,6 +102,6 @@ Suggested enhancements for a future firmware revision:
 
 ## Evidence and scope
 
-The original schematic, five firmware screenshots, and a breadboard photograph are available here. The project is documented at prototype level; no new functional tests, calibration results, measured accuracy, or production readiness are claimed.
+The original schematic, six recovered firmware source files, five historical firmware screenshots, and a breadboard photograph are available here. The project is documented at prototype level; no new functional tests, calibration results, measured accuracy, or production readiness are claimed.
 
 **Author:** Aymen Dekali — academic project, Electronics and Embedded Systems, ENPO-MA (2022–2023).
